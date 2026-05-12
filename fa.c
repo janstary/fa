@@ -111,14 +111,22 @@ run(struct fa* fa, int iput, int oput)
 	unsigned char s;
 	unsigned char i;
 	unsigned char o;
+	unsigned char t;
 	if (fa == NULL)
 		return 1;
 	while ((r = read(iput, &i, 1)) == 1) {
+		fa->t++;
 		s = fa->s;
-		if (fa->f[s][i].s) {
+		if ((t = fa->f[s][i].s)) {
+			if (vflag) {
+				fprintf(stderr, "%lu %c%c", fa->t, s, i);
+				if ((o = fa->f[s][i].o))
+					fprintf(stderr, ":%c", o);
+				fprintf(stderr, "%c\n", t);
+			}
 			if (!qflag && (o = fa->f[s][i].o))
 				putchar(o);
-			fa->s = fa->f[s][i].s;
+			fa->s = t;
 		}
 	}
 	if (r == -1)
