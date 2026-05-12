@@ -31,4 +31,10 @@ Run quietly: do not emit any of the machine's output.
 .It Fl v
 Run verbosely: write the tick and every instruction used to stderr.
 .El
+.Sh EXIT STATUS
+If the automaton halts in an accepting state,
+.Nm
+returns zero.
+Otherwise, a nonzero value is returned to indicate that either an error
+has occured, or that the machine has halted in a non-accepting state.
 .Sh EXAMPLES
