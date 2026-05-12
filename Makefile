@@ -17,8 +17,8 @@ lint: ${MANS}
 test: ${BINS}
 	./fa -a tolower.fa | diff -w - tolower.fa
 	./fa -a toupper.fa | diff -w - toupper.fa
-	#./fa tolower.fa < tolower.in | diff -w - tolower.out
-	#./fa toupper.fa < toupper.in | diff -w - toupper.out
+	./fa tolower.fa < tolower.in | diff -w - tolower.out
+	./fa toupper.fa < toupper.in | diff -w - toupper.out
 
 install: ${BINS} ${MANS}
 	install -d -m 0755 ${BINDIR} && install -m 0755 ${BINS} ${BINDIR}
