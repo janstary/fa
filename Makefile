@@ -1,0 +1,26 @@
+BINS	= fa
+MANS	= fa.1
+
+CFLAGS	= -Wall -pedantic
+
+PREFIX	= ${HOME}
+BINDIR	= ${PREFIX}/bin
+MANDIR	= ${PREFIX}/man/man1
+
+all: ${BINS}
+
+fa: fa.c fa.h
+
+lint: ${MANS}
+	mandoc -Tlint -Wstyle ${MANS}
+
+test: ${BINS}
+	./fa tolower.fa < tolower.in | diff -w - tolower.out
+	./fa toupper.fa < toupper.in | diff -w - toupper.out
+
+install: ${BINS} ${MANS}
+	install -d -m 0755 ${BINDIR} && install -m 0755 ${BINS} ${BINDIR}
+	install -d -m 0755 ${MANDIR} && install -m 0644 ${MANS} ${MANDIR}
+	
+clean:
+	rm -f ${BINS} ${OBJS} *.core *~

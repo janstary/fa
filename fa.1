@@ -1,0 +1,34 @@
+.Dd May 12, 2026
+.Dt FA 1
+.Os
+.Sh NAME
+.Nm fa
+.Nd run finite automata
+.Sh SYNOPSIS
+.Nm
+.Op Fl aqv
+.Ar file.fa
+.Op Ar input
+.Op Ar output
+.Sh DESCRIPTION
+.Nm
+runs the finite automaton described in
+.Ar file.fa ,
+using either standard input or the content of the
+.Ar input
+file (if specified) as its input.
+The finite state machine's output is written to standard output or into the
+.Ar output
+file, if specified.
+.Pp
+The options are as follows:
+.Pp
+.Bl -tag -width xx -compact
+.It Fl a
+Write the parsed automaton description to stdout and exit.
+.It Fl q
+Run quietly: do not emit any of the machine's output.
+.It Fl v
+Run verbosely: write the tick and every instruction used to stderr.
+.El
+.Sh EXAMPLES
