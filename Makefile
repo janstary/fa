@@ -14,6 +14,9 @@ fa: fa.c fa.h
 lint: ${MANS}
 	mandoc -Tlint -Wstyle ${MANS}
 
+readme: ${MANS} lint
+	mandoc -Tmarkdown fa.1 > README.md
+
 test: ${BINS}
 	./fa -a tolower.fa              | diff -w - tolower.fa
 	./fa -a toupper.fa              | diff -w - toupper.fa
