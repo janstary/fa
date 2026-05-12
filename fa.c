@@ -107,15 +107,23 @@ print(struct fa* fa)
 int
 run(struct fa* fa, int iput, int oput)
 {
-	/*
 	int r;
+	unsigned char s;
 	unsigned char i;
+	unsigned char o;
 	if (fa == NULL)
 		return 1;
 	while ((r = read(iput, &i, 1)) == 1) {
+		s = fa->s;
+		if (fa->f[s][i].s) {
+			if (!qflag && (o = fa->f[s][i].o))
+				putchar(o);
+			fa->s = fa->f[s][i].s;
+		}
 	}
-	*/
-	return 0;
+	if (r == -1)
+		err(1, NULL);
+	return fa->f[fa->s][0].s ? 0 : 1;
 }
 
 int
