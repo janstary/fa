@@ -22,6 +22,9 @@ test: ${BINS}
 	./fa -q tolower.fa < tolower.in | diff -w - /dev/null
 	./fa -q toupper.fa < toupper.in | diff -w - /dev/null
 
+	if ! ./fa false.fa < /dev/null ; then true ; else false ; fi
+	./fa true.fa < /dev/null
+
 install: ${BINS} ${MANS}
 	install -d -m 0755 ${BINDIR} && install -m 0755 ${BINS} ${BINDIR}
 	install -d -m 0755 ${MANDIR} && install -m 0644 ${MANS} ${MANDIR}
