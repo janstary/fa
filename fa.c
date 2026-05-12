@@ -15,23 +15,92 @@ usage(void)
 	errx(1, "usage: fa [-aqv] file.fa [input] [output]");
 }
 
-
-
 struct fa*
 mkfa(FILE* file)
 {
 	ssize_t len;
 	size_t size = 0;
-	char *line = NULL;
 	struct fa* fa = NULL;
+	char *p = NULL;
+	char *line = NULL;
+	unsigned char i;
+	unsigned char o;
+	unsigned char s;
+	unsigned char t;
 	if ((fa = calloc(1, sizeof(struct fa))) == NULL)
 		err(1, NULL);
-	while ((len = getline(&line, &size, file)) != -1)
-		fwrite(line, len, 1, stdout);
+	while ((len = getline(&line, &size, file)) != -1) {
+		if (len <= 1)
+			continue;
+		if (*line == '#')
+			continue;
+		line[--len] = '\0';
+		s = *line;
+		p = line;
+		if (fa->s == 0)
+			/* initial state */
+			fa->s = s;
+		fa->f[s][0].o = EXISTS;
+		while (*++p) {
+			if (*(p+1) == '\0') {
+				if (*p == ACCEPT) {
+					fa->f[s][0].s = ACCEPT;
+				} else {
+					warnx("trailing '%c'", *p);
+					return NULL;
+				}
+				break;
+			}
+			i = *p;
+			if (fa->f[s][i].s) {
+				warnx("%c%c already given", s, i);
+				return NULL;
+			}
+			if (*++p == ':') {
+				/* output byte follows */
+				if ((o = *++p) == '\0') {
+					warnx("truncated instruction");
+					return NULL;
+				}
+				fa->f[s][i].o = o;
+				/* transfer state follows */
+				if ((t = *++p) == '\0') {
+					warnx("truncated instruction");
+					return NULL;
+				}
+			}
+			fa->f[s][i].s = t;
+		}
+	}
 	free(line);
 	if (ferror(file))
 		err(1, "getline");
 	return fa;
+}
+
+void
+prfa(struct fa* fa)
+{
+	unsigned int s;
+	unsigned int i;
+	if (fa == NULL)
+		return;
+	for (s = 0; s < 256; s++) {
+		if (fa->f[s][0].o) {
+			putchar(s);
+			for (i = 1; i < 256; i++) {
+				if (fa->f[s][i].s) {
+					putchar(i);
+					if (fa->f[s][i].o)
+						printf(":%c", fa->f[s][i].o);
+					putchar(fa->f[s][i].s);
+				}
+			}
+			if (fa->f[s][0].s)
+				putchar(ACCEPT);
+			putchar('\n');
+		}
+	}
 }
 
 int
@@ -69,6 +138,11 @@ main(int argc, char** argv)
 
 	if ((fa = mkfa(file)) == NULL)
 		errx(1, "Cannot parse machine in %s", *argv);
+
+	if (aflag) {
+		prfa(fa);
+		return 0;
+	}
 
 	return 0;
 }
