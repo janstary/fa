@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <err.h>
 
@@ -16,7 +17,7 @@ usage(void)
 }
 
 struct fa*
-mkfa(FILE* file)
+init(FILE* file)
 {
 	ssize_t len;
 	size_t size = 0;
@@ -79,7 +80,7 @@ mkfa(FILE* file)
 }
 
 void
-prfa(struct fa* fa)
+print(struct fa* fa)
 {
 	unsigned int s;
 	unsigned int i;
@@ -104,11 +105,27 @@ prfa(struct fa* fa)
 }
 
 int
+run(struct fa* fa, int iput, int oput)
+{
+	/*
+	int r;
+	unsigned char i;
+	if (fa == NULL)
+		return 1;
+	while ((r = read(iput, &i, 1)) == 1) {
+	}
+	*/
+	return 0;
+}
+
+int
 main(int argc, char** argv)
 {
 	int c;
 	FILE* file = NULL;
 	struct fa *fa = NULL;
+	int iput = STDIN_FILENO;
+	int oput = STDOUT_FILENO;
 
 	while ((c = getopt(argc, argv, "aqv")) != -1) switch (c) {
 		case 'a':
@@ -134,15 +151,25 @@ main(int argc, char** argv)
 		usage();
 
 	if ((file = fopen(*argv, "r")) == NULL)
-		err(1, NULL);
+		err(1, "%s", *argv);
 
-	if ((fa = mkfa(file)) == NULL)
+	if ((fa = init(file)) == NULL)
 		errx(1, "Cannot parse machine in %s", *argv);
 
 	if (aflag) {
-		prfa(fa);
+		print(fa);
 		return 0;
 	}
 
-	return 0;
+	if (--argc > 0) {
+		if ((iput = open(*++argv, O_RDONLY)) == -1)
+			err(1, "%s", *argv);
+	}
+
+	if (--argc > 0) {
+		if ((oput= open(*++argv, O_WRONLY|O_CREAT|O_TRUNC, 0644)) == -1)
+			err(1, "%s", *argv);
+	}
+
+	return run(fa, iput, oput);
 }
