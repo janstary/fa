@@ -10,6 +10,7 @@ MANDIR	= ${PREFIX}/man/man1
 all: ${BINS}
 
 fa: fa.c fa.h
+	${CC} ${CFLAGS} -o fa fa.c
 
 lint: ${MANS}
 	mandoc -Tlint -Wstyle ${MANS}
